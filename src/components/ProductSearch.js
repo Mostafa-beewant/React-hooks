@@ -1,12 +1,22 @@
 import React, { useState, useContext } from 'react';
 import { ThemeContext } from '../App';
+import { useLanguage } from '../contexts/LanguageContext';
+import useDebounce from '../hooks/useDebounce';
 
-const ProductSearch = () => {
+const ProductSearch = ({ onSearch }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const { isDarkTheme } = useContext(ThemeContext);
-  // TODO: Exercice 2.1 - Utiliser le LanguageContext
+  const { t } = useLanguage();
   
-  // TODO: Exercice 1.2 - Utiliser le hook useDebounce
+  // Utiliser le hook useDebounce pour éviter trop d'appels API
+  const debouncedSearchTerm = useDebounce(searchTerm, 500);
+  
+  // Effet pour déclencher la recherche quand le terme debouncé change
+  React.useEffect(() => {
+    if (onSearch) {
+      onSearch(debouncedSearchTerm);
+    }
+  }, [debouncedSearchTerm, onSearch]);
   
   return (
     <div className="mb-4">
@@ -14,9 +24,14 @@ const ProductSearch = () => {
         type="text"
         value={searchTerm}
         onChange={(e) => setSearchTerm(e.target.value)}
-        placeholder="Rechercher un produit..."
+        placeholder={t('search.placeholder')}
         className={`form-control ${isDarkTheme ? 'bg-dark text-light' : ''}`}
       />
+      {searchTerm && (
+        <small className="text-muted">
+          {t('search.inProgress')} "{searchTerm}"
+        </small>
+      )}
     </div>
   );
 };
